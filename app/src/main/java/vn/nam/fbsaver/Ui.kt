@@ -248,7 +248,7 @@ fun BrowserScreen(activity: MainActivity) {
                     activity.webView
                 }
             )
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = detected != null,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
                 enter = slideInVertically { it * 2 },
