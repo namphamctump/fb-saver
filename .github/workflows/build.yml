@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,3 +30,11 @@ jobs:
         with:
           name: FBSaver-apk
           path: out/*.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: FB Saver 1.0.${{ github.run_number }}
+          body: "Cài bản arm64 cho hầu hết điện thoại. Bản armv7 cho máy đời cũ."
+          files: out/*.apk
+          make_latest: true
