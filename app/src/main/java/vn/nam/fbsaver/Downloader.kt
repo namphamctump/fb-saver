@@ -78,7 +78,7 @@ object Downloader {
                 FFmpeg.init(app)
                 ready.value = true
                 val prefs = Prefs(app)
-                // Tự cập nhật yt-dlp mỗi 3 ngày để theo kịp thay đổi của Facebook.
+                // Tự cập nhật yt-dlp mỗi 3 ngày để theo kịp thay đổi của Facebook và YouTube.
                 if (System.currentTimeMillis() - prefs.lastUpdateCheck > 3L * 24 * 3600 * 1000) {
                     runCatching { YoutubeDL.updateYoutubeDL(app) }
                     prefs.lastUpdateCheck = System.currentTimeMillis()
@@ -129,7 +129,8 @@ object Downloader {
     private fun baseRequest(context: Context, url: String): YoutubeDLRequest {
         val req = YoutubeDLRequest(url)
         req.addOption("--no-playlist")
-        writeCookies(context)?.let { req.addOption("--cookies", it.absolutePath) }
+        // Cookie Facebook chỉ dùng cho link Facebook.
+        if (AppState.isFacebook(url)) writeCookies(context)?.let { req.addOption("--cookies", it.absolutePath) }
         return req
     }
 
@@ -144,7 +145,7 @@ object Downloader {
             ?.takeIf { it > 0 }
         VideoMeta(
             url = url,
-            title = info.title?.takeIf { it.isNotBlank() } ?: "Video Facebook",
+            title = info.title?.takeIf { it.isNotBlank() } ?: if (AppState.isYouTube(url)) "Video YouTube" else "Video Facebook",
             thumbnail = info.thumbnail,
             duration = info.duration,
             hdSize = sizeFor(720),
@@ -190,11 +191,12 @@ object Downloader {
             req.addOption("-o", dir.absolutePath + "/%(title).60B [%(id)s].%(ext)s")
             when (task.quality) {
                 Quality.HD -> {
-                    req.addOption("-f", "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b")
+                    // Ưu tiên H.264 + AAC để mọi máy và app xem video đều mở được.
+                    req.addOption("-f", "bv*[height<=720][vcodec^=avc]+ba[ext=m4a]/bv*[height<=720]+ba/b[height<=720]/bv*+ba/b")
                     req.addOption("--merge-output-format", "mp4")
                 }
                 Quality.SD -> {
-                    req.addOption("-f", "bv*[height<=480]+ba/b[height<=480]/wv*+ba/w")
+                    req.addOption("-f", "bv*[height<=480][vcodec^=avc]+ba[ext=m4a]/bv*[height<=480]+ba/b[height<=480]/wv*+ba/w")
                     req.addOption("--merge-output-format", "mp4")
                 }
                 Quality.AUDIO -> {
@@ -233,9 +235,15 @@ object Downloader {
     fun friendlyError(e: Throwable): String {
         val m = (e.message ?: e.toString()).lowercase()
         return when {
+            "confirm you" in m || "not a bot" in m || "sign in to confirm" in m ->
+                "YouTube đang tạm chặn tải tự động. Vào Cài đặt bấm “Cập nhật bộ tải”, đổi mạng (Wi-Fi/4G) rồi thử lại."
+            ("age" in m && "restricted" in m) || "inappropriate" in m ->
+                "Video YouTube giới hạn độ tuổi, cần đăng nhập nên chưa tải được."
+            "members-only" in m || "join this channel" in m -> "Video chỉ dành cho hội viên kênh, không tải được."
+            "live event" in m || "premieres in" in m -> "Video đang phát trực tiếp hoặc chưa công chiếu, hãy thử lại sau."
             "login" in m || "private" in m || "cookies" in m || "not available" in m ->
                 "Video riêng tư hoặc cần đăng nhập. Hãy đăng nhập Facebook ở tab Facebook rồi thử lại."
-            "unsupported url" in m -> "Link này không phải video Facebook."
+            "unsupported url" in m -> "Link này không phải video Facebook hoặc YouTube."
             "unable to download webpage" in m || "network" in m || "timed out" in m ->
                 "Mất kết nối mạng, kiểm tra Internet rồi thử lại."
             else -> "Không lấy được video. Thử “Cập nhật bộ tải” trong Cài đặt rồi tải lại."

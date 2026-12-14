@@ -8,7 +8,7 @@ object AppState {
     /** Link đang mở trong bảng xem trước (null = đóng). */
     val previewUrl = MutableStateFlow<String?>(null)
 
-    /** Link Facebook vừa sao chép, chờ người dùng xác nhận. */
+    /** Link video (Facebook hoặc YouTube) vừa sao chép, chờ người dùng xác nhận. */
     val clipboardUrl = MutableStateFlow<String?>(null)
 
     /** Video trình duyệt trong app vừa phát hiện. */
@@ -34,15 +34,21 @@ object AppState {
 
     private val urlRegex = Regex("""https?://[^\s"'<>]+""")
     private val fbRegex = Regex("""(facebook\.com|fb\.watch|fb\.com|fb\.me)""", RegexOption.IGNORE_CASE)
+    private val ytRegex = Regex("""(youtube\.com|youtu\.be|youtube-nocookie\.com)""", RegexOption.IGNORE_CASE)
     private val videoPathRegex = Regex(
         """(/videos/|/reel/|/reels/|/watch/?\?|/watch/?$|video\.php|fb\.watch/|/share/v/|/share/r/)""",
         RegexOption.IGNORE_CASE
     )
 
-    fun extractFacebookUrl(text: String?): String? {
+    /** Lấy link video Facebook hoặc YouTube đầu tiên trong đoạn chữ. */
+    fun extractVideoUrl(text: String?): String? {
         if (text.isNullOrBlank()) return null
-        return urlRegex.findAll(text).map { it.value.trimEnd('.', ',', ')') }.firstOrNull { fbRegex.containsMatchIn(it) }
+        return urlRegex.findAll(text).map { it.value.trimEnd('.', ',', ')') }
+            .firstOrNull { fbRegex.containsMatchIn(it) || ytRegex.containsMatchIn(it) }
     }
+
+    fun isYouTube(url: String): Boolean = ytRegex.containsMatchIn(url)
+    fun isFacebook(url: String): Boolean = fbRegex.containsMatchIn(url)
 
     fun looksLikeVideo(url: String): Boolean = fbRegex.containsMatchIn(url) && videoPathRegex.containsMatchIn(url)
 }

@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
             AppState.tab.value = 1
         }
         if (intent.action == Intent.ACTION_SEND) {
-            val url = AppState.extractFacebookUrl(intent.getStringExtra(Intent.EXTRA_TEXT))
+            val url = AppState.extractVideoUrl(intent.getStringExtra(Intent.EXTRA_TEXT))
             if (url != null) AppState.previewUrl.value = url
         }
     }
@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
     fun readClipboardUrl(): String? {
         val cm = getSystemService(ClipboardManager::class.java)
         val text = runCatching { cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() }.getOrNull()
-        return AppState.extractFacebookUrl(text)
+        return AppState.extractVideoUrl(text)
     }
 
     override fun onPause() {

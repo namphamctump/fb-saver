@@ -226,7 +226,7 @@ fun FbSaverRoot(activity: MainActivity) {
 
         LaunchedEffect(clipUrl) {
             val url = clipUrl ?: return@LaunchedEffect
-            val r = snackbar.showSnackbar("Có link video Facebook vừa sao chép", actionLabel = "Tải ngay", withDismissAction = true)
+            val r = snackbar.showSnackbar("Có link video vừa sao chép", actionLabel = "Tải ngay", withDismissAction = true)
             if (r == SnackbarResult.ActionPerformed) AppState.previewUrl.value = url
             AppState.clipboardUrl.value = null
         }
@@ -299,12 +299,12 @@ fun HomeScreen(activity: MainActivity) {
         value = withContext(Dispatchers.IO) { Downloader.querySaved(context).take(8) }
     }
     val running = tasks.filter { it.status == Status.RUNNING || it.status == Status.QUEUED }
-    val validLink = AppState.extractFacebookUrl(link)
+    val validLink = AppState.extractVideoUrl(link)
 
     fun submit() {
-        val url = AppState.extractFacebookUrl(link)
+        val url = AppState.extractVideoUrl(link)
         if (url == null) {
-            Toast.makeText(context, "Link chưa đúng. Hãy dán link video Facebook.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Link chưa đúng. Hãy dán link video Facebook hoặc YouTube.", Toast.LENGTH_SHORT).show()
         } else {
             AppState.previewUrl.value = url
             link = ""
@@ -322,7 +322,7 @@ fun HomeScreen(activity: MainActivity) {
             Spacer(Modifier.width(12.dp))
             Column {
                 Text("FB Saver", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Lưu video Facebook về máy", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Lưu video Facebook, YouTube về máy", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -331,21 +331,21 @@ fun HomeScreen(activity: MainActivity) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Dán link video", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    "Sao chép link video trong Facebook rồi dán vào đây.",
+                    "Sao chép link video Facebook hoặc YouTube rồi dán vào đây.",
                     color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp
                 )
                 TextField(
                     value = link,
                     onValueChange = { link = it },
                     singleLine = true,
-                    placeholder = { Text("https://www.facebook.com/…", maxLines = 1) },
+                    placeholder = { Text("Link Facebook hoặc YouTube", maxLines = 1) },
                     leadingIcon = { Icon(AppIcons.Link, null, tint = Color(0xFF5B6475)) },
                     trailingIcon = {
                         if (link.isEmpty()) {
                             TextButton(onClick = {
                                 val clip = activity.readClipboardUrl()
                                 if (clip != null) link = clip
-                                else Toast.makeText(context, "Bộ nhớ tạm chưa có link Facebook", Toast.LENGTH_SHORT).show()
+                                else Toast.makeText(context, "Bộ nhớ tạm chưa có link video", Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(AppIcons.Paste, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
@@ -417,8 +417,8 @@ fun HomeScreen(activity: MainActivity) {
             Card2(Modifier.weight(1f), onClick = { showGuide = true }) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     IconBubble(AppIcons.Share, Color(0xFF0E9F6E), Color(0x220E9F6E))
-                    Text("Từ app Facebook", fontWeight = FontWeight.Bold)
-                    Text("Chia sẻ, chọn FB Saver", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Từ app khác", fontWeight = FontWeight.Bold)
+                    Text("Facebook, YouTube: Chia sẻ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -457,10 +457,10 @@ fun HomeScreen(activity: MainActivity) {
 private fun ShareGuideSheet(onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Tải từ app Facebook", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Tải từ app Facebook, YouTube", fontSize = 20.sp, fontWeight = FontWeight.Bold)
             listOf(
-                "Mở video trong app Facebook.",
-                "Bấm nút Chia sẻ (hoặc dấu ba chấm) dưới video.",
+                "Mở video trong app Facebook hoặc YouTube.",
+                "Bấm nút Chia sẻ dưới video (YouTube: nút Chia sẻ; Facebook: nút Chia sẻ hoặc dấu ba chấm).",
                 "Chọn “Thêm” rồi chọn FB Saver. Nếu không thấy, chọn “Sao chép liên kết” rồi mở FB Saver."
             ).forEachIndexed { i, s ->
                 Row(verticalAlignment = Alignment.Top) {
@@ -951,7 +951,7 @@ fun SettingsScreen(activity: MainActivity, themeMode: Int, dynamic: Boolean, onT
         }
 
         Text(
-            "FB Saver $appVersion · dùng cá nhân. Chỉ tải video công khai hoặc video bạn có quyền lưu. Phiên đăng nhập Facebook chỉ nằm trên máy này.",
+            "FB Saver $appVersion · dùng cá nhân. Tải được video Facebook và YouTube. Chỉ tải video công khai hoặc video bạn có quyền lưu. Phiên đăng nhập Facebook chỉ nằm trên máy này.",
             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
         )
     }
