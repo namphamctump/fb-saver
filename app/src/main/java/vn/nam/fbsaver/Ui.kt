@@ -446,6 +446,10 @@ fun HomeScreen(activity: MainActivity) {
                 }
             }
         }
+        Text(
+            COPYRIGHT, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        )
         Spacer(Modifier.height(12.dp))
     }
 
@@ -954,6 +958,11 @@ fun SettingsScreen(activity: MainActivity, themeMode: Int, dynamic: Boolean, onT
             "FB Saver $appVersion · dùng cá nhân. Tải được video Facebook và YouTube. Chỉ tải video công khai hoặc video bạn có quyền lưu. Phiên đăng nhập Facebook chỉ nằm trên máy này.",
             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
         )
+        Text(
+            COPYRIGHT, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+        )
     }
 
     when (dialog) {
@@ -992,6 +1001,8 @@ private fun ChoiceDialog(title: String, options: List<String>, selected: Int, on
         confirmButton = { TextButton(onClick = onDismiss) { Text("Đóng") } }
     )
 }
+
+const val COPYRIGHT = "Bản quyền thuộc về ThS. Phạm Trần Nam - CV CTUMP"
 
 fun formatDuration(ms: Long): String {
     val s = ms / 1000

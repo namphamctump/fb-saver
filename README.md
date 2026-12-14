@@ -16,3 +16,5 @@ Máy dùng chip 64-bit (hầu hết máy từ 2017) cài bản `arm64`.
 Khóa ký `app/fbsaver.keystore` cố định để cài bản mới đè lên bản cũ. Kho này để riêng tư.
 
 Chỉ tải video công khai hoặc video bạn có quyền lưu.
+
+Bản quyền thuộc về ThS. Phạm Trần Nam - CV CTUMP
