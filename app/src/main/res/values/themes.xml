@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_bg">#4F7DFF</color>
-    <style name="Theme.FBSaver" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#FF0E1014</item>
-        <item name="android:statusBarColor">#FF0E1014</item>
-        <item name="android:navigationBarColor">#FF14171D</item>
+    <color name="ic_bg">#2F6BFF</color>
+    <style name="Theme.FBSaver" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFF5F6FA</item>
     </style>
 </resources>

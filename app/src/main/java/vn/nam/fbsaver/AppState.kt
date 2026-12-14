@@ -17,8 +17,20 @@ object AppState {
     /** Địa chỉ trang đang mở trong trình duyệt. */
     val currentUrl = MutableStateFlow("")
 
-    /** Tab đang chọn: 0 Facebook, 1 Đã tải, 2 Cài đặt. */
+    /** Tab đang chọn: 0 Trang chủ, 1 Đã tải, 2 Cài đặt. */
     val tab = MutableStateFlow(0)
+
+    /** Trình duyệt Facebook đang mở toàn màn hình. */
+    val browserOpen = MutableStateFlow(false)
+
+    /** Tiến độ tải trang 0..100. */
+    val loadProgress = MutableStateFlow(0)
+
+    /** Lỗi tải trang chính (null = không lỗi). */
+    val loadError = MutableStateFlow<String?>(null)
+
+    /** Trang đã tải xong nhưng không có nội dung (trắng). */
+    val pageBlank = MutableStateFlow(false)
 
     private val urlRegex = Regex("""https?://[^\s"'<>]+""")
     private val fbRegex = Regex("""(facebook\.com|fb\.watch|fb\.com|fb\.me)""", RegexOption.IGNORE_CASE)
@@ -50,6 +62,16 @@ class Prefs(context: Context) {
     var dynamicColor: Boolean
         get() = sp.getBoolean("dynamic", false)
         set(v) = sp.edit().putBoolean("dynamic", v).apply()
+
+    /** 0 theo hệ thống, 1 sáng, 2 tối. */
+    var themeMode: Int
+        get() = sp.getInt("theme", 0)
+        set(v) = sp.edit().putInt("theme", v).apply()
+
+    /** 0: www.facebook.com, 1: m.facebook.com với nhận diện trình duyệt gốc. */
+    var siteMode: Int
+        get() = sp.getInt("site", 0)
+        set(v) = sp.edit().putInt("site", v).apply()
 
     var lastUpdateCheck: Long
         get() = sp.getLong("last_update", 0L)

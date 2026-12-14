@@ -22,10 +22,10 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
-enum class Quality(val label: String, val note: String) {
-    HD("HD 720p", "Nét, phù hợp xem lại"),
-    SD("SD 360p", "Nhẹ, tiết kiệm bộ nhớ"),
-    AUDIO("Chỉ âm thanh", "MP3, nghe như podcast")
+enum class Quality(val label: String, val short: String, val tag: String) {
+    HD("HD 720p", "HD", "720p"),
+    SD("SD 360p", "SD", "360p"),
+    AUDIO("Chỉ âm thanh MP3", "MP3", "Âm thanh")
 }
 
 enum class Status { QUEUED, RUNNING, DONE, FAILED, CANCELED }
